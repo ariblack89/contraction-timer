@@ -100,8 +100,8 @@ input{display:block;width:100%;min-height:52px;margin-top:6px;padding:0 14px;bor
 <button class="btn wide" id="join">Join that log</button>
 <p class="gapped">First phone? Start a new log, then send its link to the other phone.</p>
 <button class="btn wide" id="fresh">Start a new log</button></dialog>
-<script src="config.js"></script>
-<script src="sync.js"></script>
+<script src="config.js?v=2"></script>
+<script src="sync.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),NAME={feed:'Feed',sleep:'Sleep',nappy:'Nappy'},KIND={pee:'Pee',poo:'Poo',both:'Pee and poo'},FEED={formula:'Formula',express:'Express',breast:'Breast'},MIN=6e4,DAY=864e5;
@@ -114,8 +114,13 @@ let fresh=new Set(),snaps=0;const tried=new Set();
 try{fresh=new Set(JSON.parse(localStorage.getItem(BOX+'-new'))||[])}catch{}
 const keep=()=>{try{localStorage.setItem(BOX,JSON.stringify(box));localStorage.setItem(BOX+'-new',JSON.stringify([...fresh]))}catch{}};
 // Entries brought in by the private link are added once per phone, so deleting one sticks.
-const carried=babySync.carried(),DONE='babylog-carried-'+code;
-try{if(Object.keys(carried).length&&!localStorage.getItem(DONE)){for(const id in carried)if(!(id in box)){box[id]=carried[id];fresh.add(id)}keep();localStorage.setItem(DONE,'1')}}catch{}
+// Until phones sync, anything logged here before opening the link comes along too.
+const carried=babySync.carried(),DONE='babylog-carried-'+location.hash;
+const bring=(from,mark)=>{const at=e=>e.type+Math.floor(e.start/6e4),have=new Set(Object.values(box).filter(Boolean).map(at));for(const[id,e]of Object.entries(from))if(e&&!(id in box)&&!have.has(at(e))){box[id]=e;if(mark)fresh.add(id)}};
+try{
+ if(code&&!babySync.synced&&babySync.before&&babySync.before!==code&&!localStorage.getItem('babylog-moved-'+babySync.before)){bring(JSON.parse(localStorage.getItem('babylog-unsent-'+babySync.before))||{},true);localStorage.setItem('babylog-moved-'+babySync.before,'1');keep()}
+ if(Object.keys(carried).length&&!localStorage.getItem(DONE)){bring(carried,true);keep();localStorage.setItem(DONE,'1')}
+}catch{}
 const same=(a,b)=>['type','start','end','kind','ml'].every(k=>(a?.[k]??null)===(b?.[k]??null));
 const drop=id=>{delete box[id];fresh.delete(id);tried.delete(id);keep()};
 const ok=e=>e&&NAME[e.type]&&Number.isFinite(e.start)&&(e.type!=='nappy'||KIND[e.kind]);
@@ -258,7 +263,8 @@ $('del').onclick=()=>{const id=sheet.id;$('sheet').close();change([[id,null]],'D
 $('close').onclick=()=>$('sheet').close();$('sheet').onclose=()=>sheet=null;
 const setup=$('setup');
 if(!babySync.synced){put($('how'),'Syncing between phones is not switched on yet. For now, everything stays on this phone. Do not clear this website\'s data in your browser settings.');$('copy').hidden=true}
-if(!code){setup.oncancel=e=>e.preventDefault();setup.showModal()}
+if(babySync.broken){put($('bad'),'That link was cut short, so its entries did not load. Copy the whole link and paste it here.');setup.showModal()}
+else if(!code){setup.oncancel=e=>e.preventDefault();setup.showModal()}
 $('fresh').onclick=()=>babySync.start();
 $('join').onclick=()=>{if(!babySync.join($('paste').value))put($('bad'),'That link is not complete. Copy the whole thing and try again.')};
 $('copy').onclick=async()=>{const u=babySync.link(code);try{await navigator.clipboard.writeText(u);put($('copy'),'Copied. Now send it')}catch{$('link').hidden=false;$('link').value=u;$('link').select()}setTimeout(()=>put($('copy'),'Copy private link'),4000)};

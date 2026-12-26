@@ -3,8 +3,9 @@
 {
 const URL_BASE = window.BABY_DB || '';
 const KEY = 'babylog-code', VALID = /^[a-z0-9]{24}$/;
-const tail = text => String(text).split('#').pop().trim();
-const from = text => { const c = tail(text).split('~')[0]; return VALID.test(c) ? c : null };
+const tail = text => String(text).split('#').pop().trim().replace(/%7E/gi, '~');
+const from = text => { const c = tail(text).split(/[~-]/)[0]; return VALID.test(c) ? c : null };
+let before = null; try { before = localStorage.getItem(KEY) } catch {}
 const save = c => { try { localStorage.setItem(KEY, c) } catch {} };
 const go = to => { save(from(to)); location.hash = to; location.reload() };
 const fail = code => { throw { code } };
@@ -17,6 +18,10 @@ async function call(path, options) {
   return res.json();
 }
 
+// Opening a private link while the page is already open must load it.
+let now = from(location.hash) && tail(location.hash);
+addEventListener('hashchange', () => { const t = tail(location.hash); if (from(t) && t !== now) location.reload() });
+
 window.babySync = {
   // The code stays in the address, so a Home Screen icon carries it with it.
   code() {
@@ -25,14 +30,30 @@ window.babySync = {
     if (c) { save(c); if (from(location.hash) !== c) history.replaceState(null, '', '#' + c) }
     return c;
   },
-  // A private link can bring entries with it, after a ~. They stay in the address so a Home Screen icon has them too.
+  before,
+  // A private link can bring entries with it. They stay in the address so a Home Screen icon has them too.
+  // Short form, after a dash: how many, then each entry as a letter, the minute, and an amount or a length.
   carried() {
-    const out = {};
+    const out = {}, short = tail(location.hash).split('-')[1];
+    if (short !== undefined) {
+      const T = { b: ['feed', 'breast'], f: ['feed', 'formula', 2], e: ['feed', 'express', 2], p: ['nappy', 'pee'], o: ['nappy', 'poo'], t: ['nappy', 'both'], s: ['sleep', null, 3] };
+      const n = parseInt(short[0], 36), zero = Date.UTC(2026, 0, 1);
+      let i = 1;
+      while (i < short.length) {
+        const t = T[short[i]], w = t?.[2] || 0, part = short.slice(i + 1, i + 5 + w);
+        if (!t || !/^[0-9a-z]+$/.test(part) || part.length < 4 + w) break;
+        const start = zero + parseInt(part.slice(0, 4), 36) * 60000, x = w ? parseInt(part.slice(4), 36) : 0;
+        out['c' + short[i] + part.slice(0, 4)] = { type: t[0], kind: t[1], start, end: w === 3 ? start + x * 60000 : null, ...(w === 2 && x ? { ml: x } : {}) };
+        i += 5 + w;
+      }
+      this.broken = i !== short.length || Object.keys(out).length !== n;
+      return this.broken ? {} : out;
+    }
     try {
       const b = tail(location.hash).split('~')[1];
       if (b) for (const [id, type, start, end, kind, ml] of JSON.parse(atob(b.replace(/-/g, '+').replace(/_/g, '/'))))
         if (/^[a-zA-Z0-9-]{1,40}$/.test(id)) out[id] = { type, start: start * 1000, end: end ? end * 1000 : null, kind: kind || null, ...(ml ? { ml } : {}) };
-    } catch {}
+    } catch { this.broken = true }
     return out;
   },
   start() {
