@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<title>Baby log</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b1315">
+<meta name="apple-mobile-web-app-title" content="Baby log">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b1315;--ink:#f3e2d8;--dim:#c4aaa1;--line:#3d2c2f;--feed:#5e2b30;--sleep:#34335c;--nappy:#54431f;--feedOn:#e39a83;--sleepOn:#aab0e6;--nappyOn:#d9b968;--foot:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px);--bar:calc(76px + var(--foot))}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.4 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip;padding:var(--top) 0 var(--bar)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+h1,h2,h3,p{margin:0}
+header{height:44px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:17px;font-weight:800}
+#sync{font-size:14px;color:var(--dim);text-align:right}
+main{height:calc(100dvh - 44px - var(--top) - var(--bar));min-height:432px;display:grid;grid-template-rows:repeat(3,minmax(0,1fr))}
+.band{position:relative;width:100%;height:100%;overflow:hidden;text-align:left;padding:12px 20px;display:flex;flex-direction:column;justify-content:center;border-radius:0}
+.band>*{position:relative}
+.band svg{position:absolute;right:max(-14px,calc(50vw - 480px));top:50%;height:112%;transform:translateY(-50%);fill:currentColor;opacity:.13}
+.band b{font-size:22px;font-weight:800;line-height:1.2}
+.band .n{font-size:clamp(40px,12.5vw,64px);font-weight:800;line-height:1.08;font-variant-numeric:tabular-nums}
+.band small{font-size:16px}
+#feed{background:var(--feed)}#sleep{background:var(--sleep)}#nappy{background:var(--nappy)}
+#sleep.on{background:var(--sleepOn);color:#14143a}
+.band:active{filter:brightness(1.15)}
+.pick{background:var(--nappy);height:100%;padding:10px 12px;display:grid;grid-template:minmax(0,1fr) 44px/repeat(3,minmax(0,1fr));gap:8px}
+.pick button{background:var(--nappyOn);color:#2b2007;border-radius:18px;font-size:26px;font-weight:800}
+.pick .x{grid-column:1/-1;background:none;color:var(--ink);font-size:17px}
+#fpick,#mpick{background:var(--feed)}#mpick{grid-template-rows:repeat(2,minmax(0,1fr)) 40px}#fpick button:not(.x),#mpick button:not(.x){background:var(--feedOn);color:#2c0f10;font-size:clamp(20px,5.8vw,26px)}
+#bar{position:fixed;inset:auto 0 0;height:var(--bar);background:var(--bg);border-top:1px solid var(--line);padding:0 12px var(--foot);display:flex;align-items:center;gap:8px;z-index:2}
+#bar p:empty{display:none}
+#bar p{flex:1;padding-left:8px;line-height:1.2}
+#bar button,.btn{min-height:52px;padding:0 18px;border-radius:14px;background:#3a282b;font-weight:800}
+#bar #add{flex:1}
+#undo{background:var(--ink)!important;color:#2c1a1a}
+section{max-width:760px;margin:auto;padding:32px 20px 0}
+h2{font-size:24px;font-weight:800;line-height:1.2}
+dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px;margin:14px 0 0}
+dl div{display:flex;flex-direction:column-reverse}
+dt{color:var(--dim);font-size:15px}dd{margin:0;font-size:clamp(24px,7.5vw,36px);font-weight:800;line-height:1.1;white-space:nowrap}
+#gaps{margin-top:14px}.gap{display:grid;grid-template-columns:150px minmax(0,1fr) 68px;gap:10px;align-items:center;min-height:36px;font-variant-numeric:tabular-nums}
+.gap i{display:block;height:14px;border-radius:7px;background:var(--feedOn)}.gap b{text-align:right;font-weight:800;white-space:nowrap}.gap span{white-space:nowrap}#milk{margin-top:14px}#milk:empty{display:none}#avg{color:var(--dim);margin-top:4px}
+h3{font-size:16px;color:var(--dim);margin:22px 0 4px}
+.row{width:100%;min-height:56px;padding:6px 0;background:none;border-bottom:1px solid var(--line);display:grid;grid-template-columns:14px 86px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}
+.row i{width:12px;height:12px;border-radius:50%}
+.row b{font-weight:800}.row span:last-child{color:var(--dim)}
+.row .t{font-variant-numeric:tabular-nums;white-space:nowrap}
+#more{width:100%;margin-top:16px}
+#empty{color:var(--dim);margin-top:12px}
+#phones{padding-bottom:40px}#how{color:var(--dim);margin:6px 0 14px}.gapped{margin-top:16px}.wide{width:100%;margin-top:14px}#join{background:var(--ink);color:#2c1a1a}#bad{color:#ffb4a0}#bad:not(:empty){margin-top:10px}
+dialog{border:0;padding:20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#2a1d20;color:var(--ink);border-radius:22px}
+dialog::backdrop{background:#0b0708cc}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.seg button{min-height:52px;border-radius:14px;background:#453135;font-weight:800;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#2c1a1a}
+label{display:block;margin-top:18px}
+input{display:block;width:100%;min-height:52px;margin-top:6px;padding:0 14px;border-radius:14px;border:1px solid #6d5156;background:var(--bg);font-size:18px;-webkit-appearance:none;appearance:none}
+.nudge{margin-top:8px}
+#err{color:#ffb4a0;margin-top:14px}
+#save{width:100%;min-height:60px;margin-top:20px;background:var(--ink);color:#2c1a1a;font-size:20px}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+#del{color:#ffb4a0}
+@media(min-width:760px){.band{padding-inline:max(20px,calc(50vw - 380px))}.pick{padding-inline:max(12px,calc(50vw - 380px))}}
+</style></head><body>
+<header><h1>Baby log</h1><p id="sync" role="status"></p></header>
+<main>
+<div style="height:100%"><button class="band" id="feed" aria-expanded="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 4q6-6 12 0v9q8 2 8 9H36q0-7 8-9zM32 25h36v9H32zM35 37h30q7 7 7 17v34q0 9-9 9H37q-9 0-9-9V54q0-10 7-17z"/></svg><b></b><span class="n"></span><small></small></button>
+<div class="pick" id="fpick" role="group" aria-label="What kind of feed?" hidden><button data-k="formula">Formula</button><button data-k="express">Express</button><button data-k="breast">Breast</button><button class="x">Feed logged. Skip type</button></div>
+<div class="pick" id="mpick" role="group" aria-label="How much milk, in ml?" hidden><button data-ml="30">30 ml</button><button data-ml="35">35 ml</button><button data-ml="40">40 ml</button><button data-ml="45">45 ml</button><button data-ml="50">50 ml</button><button data-ml="60">60 ml</button><button class="x">Saved. Skip amount</button></div></div>
+<button class="band" id="sleep"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M60 5a46 46 0 1 0 35 62A40 40 0 0 1 60 5z"/></svg><b></b><span class="n"></span><small></small></button>
+<div style="height:100%"><button class="band" id="nappy" aria-expanded="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M4 22h92v20q-26 4-30 38H34Q30 46 4 42z"/></svg><b>Nappy</b><span class="n"></span><small></small></button>
+<div class="pick" id="pick" role="group" aria-label="What was in the nappy?" hidden><button data-k="pee">Pee</button><button data-k="poo">Poo</button><button data-k="both">Both</button><button class="x">Cancel</button></div></div>
+</main>
+<section><h2>Last 24 hours</h2><dl><div><dt>Feeds</dt><dd id="sF"></dd></div><div><dt>Sleep</dt><dd id="sS"></dd></div><div><dt>Pees</dt><dd id="sP"></dd></div><div><dt>Poos</dt><dd id="sO"></dd></div></dl><p id="milk"></p></section>
+<section><h2>Time between feeds</h2><p id="avg"></p><div id="gaps"></div></section>
+<section id="log"><h2>Log</h2><p id="empty">Nothing here yet. Tap a button above and it will show up here. Tap any entry to change it.</p><div id="days"></div><button class="btn" id="more" hidden>Show earlier days</button></section>
+<section id="phones"><h2>Add another phone</h2><p id="how">Send this private link to the other phone. Anyone who has it can see and change the log, so only share it with people you trust.</p><button class="btn" id="copy">Copy private link</button><input id="link" readonly aria-label="Private link" hidden></section>
+<div id="bar"><button id="add">Forgot to tap? Add it here</button><p id="msg" role="status"></p><button id="fix" hidden>Fix time</button><button id="undo" hidden>Undo</button></div>
+<dialog id="sheet" aria-labelledby="sh"><h2 id="sh"></h2>
+<div class="seg" id="types"><button data-t="feed">Feed</button><button data-t="sleep">Sleep</button><button data-t="nappy">Nappy</button></div>
+<div class="seg" id="kinds"></div>
+<div id="mlBox"><label for="ml">Amount in ml (optional)<input type="number" inputmode="numeric" id="ml" min="1" max="500" step="1"></label></div>
+<label for="st"><span id="stl">Started</span><input type="datetime-local" id="st"></label>
+<div class="seg nudge" id="ns"><button data-m="5" aria-label="Start 5 minutes earlier">−5m</button><button data-m="15" aria-label="Start 15 minutes earlier">−15m</button><button data-m="60" aria-label="Start 1 hour earlier">−1h</button></div>
+<div id="endBox"><label for="en">Stopped (leave empty if still going)<input type="datetime-local" id="en"></label>
+<div class="seg nudge" id="ne"><button data-m="5" aria-label="Stop 5 minutes earlier">−5m</button><button data-m="15" aria-label="Stop 15 minutes earlier">−15m</button><button data-m="60" aria-label="Stop 1 hour earlier">−1h</button><button data-m="now">Now</button></div></div>
+<p id="err" role="alert"></p><button class="btn" id="save">Save</button>
+<div class="foot"><button class="btn" id="close">Cancel</button><button class="btn" id="del">Delete</button></div></dialog>
+<dialog id="setup" aria-labelledby="su"><h2 id="su">Set up this phone</h2>
+<p class="gapped">Is someone already using the log on another phone? Paste the private link they sent you.</p>
+<label for="paste">Private link<input id="paste" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="bad" role="alert"></p>
+<button class="btn wide" id="join">Join that log</button>
+<p class="gapped">First phone? Start a new log, then send its link to the other phone.</p>
+<button class="btn wide" id="fresh">Start a new log</button></dialog>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),NAME={feed:'Feed',sleep:'Sleep',nappy:'Nappy'},KIND={pee:'Pee',poo:'Poo',both:'Pee and poo'},FEED={formula:'Formula',express:'Express',breast:'Breast'},MIN=6e4,DAY=864e5;
+const code=babySync.code(),BOX='babylog-unsent-'+code;
+let db=null,server=new Map(),box={},loaded=false,live=false,denied=false,noDb=false,slow=false,flushing=false,days=3,sheet=null,last=null,timer;
+try{box=JSON.parse(localStorage.getItem(BOX))||{}}catch{}
+let me=Math.random().toString(36).slice(2,8);try{me=localStorage.getItem('babylog-phone')||me;localStorage.setItem('babylog-phone',me)}catch{}
+// Entries created here and not yet confirmed. If the shared log already holds a changed copy, that copy wins.
+let fresh=new Set(),snaps=0;const tried=new Set();
+try{fresh=new Set(JSON.parse(localStorage.getItem(BOX+'-new'))||[])}catch{}
+const keep=()=>{try{localStorage.setItem(BOX,JSON.stringify(box));localStorage.setItem(BOX+'-new',JSON.stringify([...fresh]))}catch{}};
+// Entries brought in by the private link are added once per phone, so deleting one sticks.
+const carried=babySync.carried(),DONE='babylog-carried-'+code;
+try{if(Object.keys(carried).length&&!localStorage.getItem(DONE)){for(const id in carried)if(!(id in box)){box[id]=carried[id];fresh.add(id)}keep();localStorage.setItem(DONE,'1')}}catch{}
+const same=(a,b)=>['type','start','end','kind','ml'].every(k=>(a?.[k]??null)===(b?.[k]??null));
+const drop=id=>{delete box[id];fresh.delete(id);tried.delete(id);keep()};
+const ok=e=>e&&NAME[e.type]&&Number.isFinite(e.start)&&(e.type!=='nappy'||KIND[e.kind]);
+let list=[],feedId=null,feedT;
+// What is on screen = what the server has, with this phone's unsent changes on top.
+function merge(){const m=new Map(server);for(const[id,e]of Object.entries(box))e?m.set(id,e):m.delete(id);list=[...m].filter(([,e])=>ok(e)).map(([id,e])=>({...e,id})).sort((a,b)=>a.start-b.start||(a.id<b.id?-1:1));
+ // Two phones logging the same thing at once count as one: the earliest entry stays and remembers its twins.
+ const out=[];for(const e of list){const t=out.filter(o=>twin(o,e)).pop();if(t){t.twins.push(e.id);t.kind??=e.kind;t.ml??=e.ml}else out.push({...e,twins:[]})}
+ list=out.reverse()}
+const twin=(a,b)=>a.type===b.type&&a.by&&b.by&&a.by!==b.by&&(a.type==='sleep'?a.end==null&&b.end==null:b.start-a.start<2*MIN&&(a.kind===b.kind||a.type==='feed'&&(!a.kind||!b.kind)));
+const find=id=>list.find(e=>e.id===id)||list.find(e=>e.twins.includes(id));
+const running=t=>list.filter(e=>e.type===t&&e.end==null&&t==='sleep');
+const fed=k=>FEED[k]?FEED[k]+' feed':'Feed';
+const mls=e=>Number.isFinite(e.ml)&&e.ml>0?e.ml+' ml':'';
+const clock=t=>new Date(t).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/MIN)),h=Math.floor(m/60);return h>=48?Math.floor(h/24)+' days':h?h+'h '+(m%60)+'m':m+'m'};
+const ago=ms=>ms<MIN?'Just now':dur(ms)+' ago';
+const run=ms=>{const s=Math.max(0,Math.floor(ms/1000)),p=n=>String(n).padStart(2,'0'),h=Math.floor(s/3600);return(h?h+':'+p(Math.floor(s/60)%60):Math.floor(s/60))+':'+p(s%60)};
+const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+const when=t=>{const n=Date.now();return clock(t)+(n-t>DAY?', '+new Date(t).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):'')};
+function band(id,a,b,c){const q=$(id);put(q.querySelector('b'),a);put(q.querySelector('.n'),b);put(q.querySelector('small'),c)}
+function tick(){
+ const now=Date.now();
+ {const r=running('sleep')[0],p=list.find(e=>e.type==='sleep'&&e.end!=null);
+  $('sleep').classList.toggle('on',!!r);
+  if(!loaded)band('sleep','Sleep','…','Opening your log');
+  else if(r)band('sleep','Sleeping',run(now-r.start),now-r.start>14*60*MIN?'Still going? Tap to stop, then fix the time':'Since '+when(r.start)+'. Tap to stop');
+  else if(!p)band('sleep','Sleep','Start','Tap when it begins');
+  else band('sleep','Sleep',dur(now-p.end)+' awake','Woke '+when(p.end));}
+ const f=list.find(e=>e.type==='feed');
+ if(!loaded)band('feed','Feed','…','Opening your log');
+ else if(f)band('feed','Feed',ago(now-f.start),(FEED[f.kind]||'Last feed')+(mls(f)&&' '+mls(f))+', '+when(f.start));
+ else band('feed','Feed','Log','Tap, then formula, express or breast');
+ const p=list.find(e=>e.type==='nappy');
+ if(!loaded)band('nappy','Nappy','…','Opening your log');
+ else if(p)band('nappy','Nappy',ago(now-p.start),KIND[p.kind]+', '+when(p.start));
+ else band('nappy','Nappy','Change','Tap, then pee, poo or both');
+ const from=now-DAY,nap=list.filter(e=>e.type==='nappy'&&e.start>=from);
+ put($('sF'),String(list.filter(e=>e.type==='feed'&&e.start>=from).length));
+ put($('sP'),String(nap.filter(e=>e.kind!=='poo').length));put($('sO'),String(nap.filter(e=>e.kind!=='pee').length));
+ const bot=k=>list.filter(e=>e.type==='feed'&&e.start>=from&&e.kind===k&&mls(e)).reduce((n,e)=>n+e.ml,0),fo=bot('formula'),ex=bot('express'),un=list.filter(e=>e.type==='feed'&&e.start>=from&&(e.kind==='formula'||e.kind==='express')&&!mls(e)).length;
+ put($('milk'),fo+ex?`Bottles: ${fo+ex} ml`+(fo&&ex?` (${ex} express, ${fo} formula)`:'')+(un?`. ${un} with no amount`:''):'');
+ let sum=0,upto=from; // overlapping sleeps (two phones) count once
+ for(const e of list.filter(e=>e.type==='sleep').reverse()){const a=Math.max(e.start,upto),b=Math.min(e.end??now,now);if(b>a){sum+=b-a;upto=b}}
+ put($('sS'),dur(sum));
+ const n=Object.keys(box).length;
+ put($('sync'),denied?'Not saving. Check the private link':noDb?'Saved on this phone only':n&&(slow||!live)?'Offline. Kept on this phone, will send':!loaded?'Opening':slow&&!live?'Offline. May be out of date':live?'Saved':'Connecting');
+}
+function log(){
+ const box=$('days'),g=new Map();
+ for(const e of list){const k=new Date(e.start).toDateString();g.has(k)||g.set(k,[]);g.get(k).push(e)}
+ const today=new Date(),y=new Date();y.setDate(y.getDate()-1);
+ box.replaceChildren();
+ for(const[k,es]of[...g].slice(0,days)){
+  const h=document.createElement('h3');h.textContent=k===today.toDateString()?'Today':k===y.toDateString()?'Yesterday':new Date(es[0].start).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});box.append(h);
+  for(const e of es){const r=document.createElement('button');r.className='row';
+   const i=document.createElement('i');i.style.background=`var(--${e.type}On)`;
+   const mk=(s,tag='span',c='')=>{const x=document.createElement(tag);x.textContent=s;x.className=c;return x};
+   r.append(i,mk(clock(e.start),'span','t'),mk(e.type==='nappy'?KIND[e.kind]:e.type==='feed'?fed(e.kind):NAME[e.type],'b'),mk(e.type==='feed'?mls(e):e.type!=='sleep'?'':e.end==null?'going':e.end-e.start<MIN?'under 1m':dur(e.end-e.start)));
+   r.onclick=()=>open(e);box.append(r)}
+ }
+ $('empty').hidden=list.length>0||!loaded;$('more').hidden=g.size<=days;
+}
+// Gaps run from the start of one feed to the start of the next.
+function gaps(){
+ const f=list.filter(e=>e.type==='feed'),g=f.slice(0,-1).map((e,i)=>({e,ms:e.start-f[i+1].start})),day=g.filter(x=>x.e.start>=Date.now()-DAY),top=g.slice(0,8),max=Math.max(1,...top.map(x=>x.ms));
+ put($('avg'),!g.length?'Shows up here after two feeds.':day.length?'Average over the last 24 hours: '+dur(day.reduce((s,x)=>s+x.ms,0)/day.length):'No feeds logged in the last 24 hours.');
+ $('gaps').replaceChildren(...top.map(({e,ms})=>{const r=document.createElement('div');r.className='gap';
+  const t=document.createElement('span'),w=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b');
+  t.textContent=clock(e.start)+(FEED[e.kind]?' '+FEED[e.kind]:'');i.style.width=Math.max(3,ms/max*100)+'%';w.append(i);b.textContent=dur(ms);r.append(t,w,b);return r}));
+}
+function draw(){merge();if(feedId&&!find(feedId))feedDone();tick();gaps();log()}
+const clean=e=>e&&{type:e.type,start:e.start,end:e.end??null,kind:e.kind??null,by:e.by||me,...(e.type==='feed'&&e.kind!=='breast'&&e.ml>0?{ml:e.ml}:{})};
+// Every change goes to this phone first, then to the shared log, so a tap is never lost.
+function write(ch){for(const[id,e]of ch){for(const t of list.find(x=>x.id===id)?.twins||[])box[t]=null;if(e&&!server.has(id)&&!(id in box))fresh.add(id);else fresh.delete(id);box[id]=clean(e)}keep();draw();flush()}
+async function flush(){
+ if(flushing||!db||denied)return;flushing=true;
+ try{let id;while((id=Object.keys(box)[0])){
+  const e=box[id],ref=db.doc('events/'+id),seen=snaps;let t;
+  try{await Promise.race([(async()=>{
+    // A retry must not undo what the other phone did since the first try.
+    if(e&&fresh.has(id)&&(tried.has(id)||id in carried)){const s=await ref.get();if(s.exists&&!s.metadata.fromCache){if(box[id]===e){server.set(id,s.data());drop(id)}return}}
+    tried.add(id);await(e?ref.set(e):ref.delete())})(),new Promise((_,no)=>t=setTimeout(()=>no({code:'unavailable'}),12000))])}finally{clearTimeout(t)}
+  if(box[id]===e){if(seen===snaps||e&&!server.has(id))e?server.set(id,e):server.delete(id);drop(id)}
+  slow=false}
+ }catch(x){if(x?.code==='invalid_argument'){denied=true}else slow=true}
+ flushing=false;draw()}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function say(text,before,ev){last={before,ev};put($('msg'),text);for(const i of['fix','undo'])$(i).hidden=false;$('fix').hidden=!ev;$('add').hidden=true;clearTimeout(timer);timer=setTimeout(hush,12000)}
+function hush(){last=null;put($('msg'),'');$('fix').hidden=$('undo').hidden=true;$('add').hidden=false}
+function change(ch,text,ev){const before=ch.map(([id])=>[id,list.find(e=>e.id===id)||null]);write(ch);say(text,before,ev)}
+const tapped={};
+const shaky=t=>{const now=Date.now();if(!loaded||now-(tapped[t]||0)<1200)return true;tapped[t]=now;return false}; // a shaky double tap counts once
+$('sleep').onclick=()=>{
+ if(shaky('sleep'))return;const now=Date.now(),r=running('sleep');
+ if(r.length)change(r.map(e=>[e.id,{...e,end:Math.max(now,e.start)}]),'Sleep stopped, '+dur(now-r[0].start),r[0].id);
+ else{const id=nid();change([[id,{type:'sleep',start:now,end:null}]],'Sleep started',id)}
+};
+const opened={};
+const pick=(band,box,on)=>{$(box).hidden=!on;$(band).hidden=on;$(band).setAttribute('aria-expanded',on);opened[box]=Date.now();(on?$(box).firstElementChild:$(band)).focus({preventScroll:true})};
+// The feed is saved on the first tap; the type is added to it afterwards.
+
+const feedDone=()=>{clearTimeout(feedT);if(feedId){feedId=null;$('mpick').hidden=true;pick('feed','fpick',false)}};
+$('feed').onclick=()=>{if(shaky('feed'))return;const id=nid();change([[id,{type:'feed',start:Date.now(),kind:null}]],'Feed logged',id);feedId=id;pick('feed','fpick',true);feedT=setTimeout(feedDone,45000)};
+$('fpick').onclick=ev=>{const b=ev.target.closest('button');if(!b||Date.now()-opened.fpick<400)return;
+ const e=find(feedId),id=e?.id,k=b.dataset.k;feedDone();
+ if(k&&e){write([[id,{...e,kind:k}]]);say(fed(k)+' saved',[[id,null]],id);
+  if(k!=='breast'){feedId=id;pick('feed','mpick',true);feedT=setTimeout(feedDone,45000)}}};
+$('mpick').onclick=ev=>{const b=ev.target.closest('button');if(!b||Date.now()-opened.mpick<400)return;
+ const e=find(feedId),id=e?.id,ml=+b.dataset.ml;feedDone();
+ if(ml&&e){write([[id,{...e,ml}]]);say(`${FEED[e.kind]||'Feed'} ${ml} ml saved`,[[id,null]],id)}};
+$('nappy').onclick=()=>{if(loaded&&Date.now()-(opened.pick||0)>400)pick('nappy','pick',true)};
+$('pick').onclick=ev=>{const b=ev.target.closest('button');if(!b||Date.now()-opened.pick<400)return;
+ if(b.dataset.k){const id=nid();change([[id,{type:'nappy',kind:b.dataset.k,start:Date.now()}]],KIND[b.dataset.k]+' saved',id)}
+ pick('nappy','pick',false)};
+$('undo').onclick=()=>{const l=last;hush();feedDone();if(l)write(l.before)};
+$('fix').onclick=()=>{const e=last&&find(last.ev);hush();feedDone();if(e)open(e)};
+$('more').onclick=()=>{days+=7;log()};
+const loc=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const paint=()=>{const n=sheet.type==='nappy',z=sheet.type==='sleep',opts=n?{...KIND,both:'Both'}:FEED;
+ $('kinds').replaceChildren(...(z?[]:Object.keys(opts)).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=opts[k];return b}));put($('sh'),sheet.id?'Change '+NAME[sheet.type].toLowerCase():'Add one you missed');
+ $('types').hidden=!!sheet.id;$('kinds').hidden=z;$('mlBox').hidden=sheet.type!=='feed'||sheet.kind==='breast';$('endBox').hidden=!z;put($('stl'),n?'Changed at':z?'Started':'Fed at');$('del').hidden=!sheet.id;
+ for(const b of $('types').children)b.setAttribute('aria-pressed',b.dataset.t===sheet.type);for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k===sheet.kind)};
+function show(s,st,en){sheet=s;$('st').value=st;$('en').value=en;$('ml').value=s.ml||'';put($('err'),'');paint();if(!$('sheet').open)$('sheet').showModal()}
+const open=e=>show({id:e.id||null,type:e.type,kind:e.kind||null,start:e.start,end:e.end??null,ml:e.ml??null},loc(e.start),e.end!=null?loc(e.end):'');
+$('add').onclick=()=>{if(loaded)open({type:'feed',start:Date.now()})};
+$('types').onclick=e=>{const t=e.target.dataset.t;if(t){if(t!==sheet.type)sheet.kind=null;sheet.type=t;paint()}};$('kinds').onclick=e=>{const k=e.target.dataset.k;if(k){sheet.kind=k;paint()}};
+const nudge=i=>ev=>{const m=ev.target.dataset.m;if(!m)return;const t=new Date($(i).value).getTime();$(i).value=loc(m==='now'?Date.now():(Number.isFinite(t)?t:Date.now())-m*MIN)};
+$('ns').onclick=nudge('st');$('ne').onclick=nudge('en');
+// Inputs hold minutes only; keep the original seconds where the minute was not changed.
+const read=(i,was)=>{const v=$(i).value;return!v?null:was!=null&&loc(was)===v?was:new Date(v).getTime()};
+$('save').onclick=()=>{
+ const s=sheet,n=s.type==='nappy',z=s.type==='sleep',now=Date.now(),start=read('st',s.start);let end=!z?null:read('en',s.end);
+ if(end!=null&&start!=null&&end<start&&loc(end)===loc(start))end=start;
+ const raw=$('ml'),ml=s.type==='feed'&&s.kind!=='breast'&&raw.value!==''?+raw.value:null;
+ const bad=raw.validity.badInput||ml!=null&&!(Number.isInteger(ml)&&ml>0&&ml<=500)?'Amount should be a whole number up to 500 ml.':!Number.isFinite(start)||start==null?'Pick a time first.':start>now+MIN||end>now+MIN?'That time is in the future. Check the date and am or pm.':end!=null&&end<start?'It stops before it starts. Check the times.':n&&!s.kind?'Choose pee, poo or both.':z&&end==null&&running(s.type).some(e=>e.id!==s.id)?`A ${s.type} is already going. Add a stop time to this one.`:'';
+ if(bad){put($('err'),bad);return}
+ const old=s.id&&find(s.id),id=old?.id||s.id||nid();$('sheet').close();change([[id,{type:s.type,kind:z?null:s.kind,start,end,ml,by:old?.by}]],s.id?'Changed':'Added',null)};
+$('del').onclick=()=>{const id=sheet.id;$('sheet').close();change([[id,null]],'Deleted',null)};
+$('close').onclick=()=>$('sheet').close();$('sheet').onclose=()=>sheet=null;
+const setup=$('setup');
+if(!babySync.synced){put($('how'),'Syncing between phones is not switched on yet. For now, everything stays on this phone. Do not clear this website\'s data in your browser settings.');$('copy').hidden=true}
+if(!code){setup.oncancel=e=>e.preventDefault();setup.showModal()}
+$('fresh').onclick=()=>babySync.start();
+$('join').onclick=()=>{if(!babySync.join($('paste').value))put($('bad'),'That link is not complete. Copy the whole thing and try again.')};
+$('copy').onclick=async()=>{const u=babySync.link(code);try{await navigator.clipboard.writeText(u);put($('copy'),'Copied. Now send it')}catch{$('link').hidden=false;$('link').value=u;$('link').select()}setTimeout(()=>put($('copy'),'Copy private link'),4000)};
+draw();setInterval(tick,1000);setInterval(flush,15000);
+// While a sleep is running, also ask directly, in case the live update is late.
+let asking=false;
+setInterval(async()=>{
+ const e=running('sleep')[0];if(asking||!db||!e||document.hidden||e.id in box)return;asking=true;const seen=snaps;
+ try{const s=await Promise.race([db.doc('events/'+e.id).get(),new Promise((_,no)=>setTimeout(no,8000))]);
+  if(seen===snaps&&!(e.id in box)&&!s.metadata.fromCache&&!same(s.data(),server.get(e.id))){s.exists?server.set(e.id,s.data()):server.delete(e.id);draw()}}catch{}
+ asking=false},4000);
+addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();flush()}});
+const late=setTimeout(()=>{loaded=slow=true;draw()},8000);
+(async()=>{
+ db=babySync.open(code);
+ if(!db){clearTimeout(late);loaded=noDb=true;draw();return}
+ flush();
+ db.collection('events').orderBy('start','desc').limit(1000).onSnapshot(s=>{
+  snaps++;server=new Map(s.docs.map(d=>[d.id,d.data()]));
+  if(!s.metadata.fromCache)for(const id of[...fresh])if(server.has(id)&&!same(server.get(id),box[id]))drop(id);
+  if(!s.metadata.fromCache){live=loaded=true;slow=false;clearTimeout(late)}else live=false;
+  draw();
+ },()=>{clearTimeout(late);live=false;loaded=slow=true;draw()});
+})();
+}
+</script></body></html>
